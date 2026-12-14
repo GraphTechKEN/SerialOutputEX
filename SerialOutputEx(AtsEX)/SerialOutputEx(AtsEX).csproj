@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
@@ -102,6 +102,10 @@
     <ErrorReport>prompt</ErrorReport>
     <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
   </PropertyGroup>
+  <PropertyGroup>
+    <!-- 全構成共通で、ビルド対象を示すシンボルを追加(共有ソースの #if 用) -->
+    <DefineConstants>$(DefineConstants);ATSEX</DefineConstants>
+  </PropertyGroup>
   <ItemGroup>
     <Reference Include="0Harmony, Version=2.3.5.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\Lib.Harmony.2.3.5\lib\net48\0Harmony.dll</HintPath>
@@ -135,6 +139,8 @@
     <Reference Include="System.Windows.Forms" />
     <Reference Include="Microsoft.CSharp" />
     <Reference Include="System.Xml" />
+    <Reference Include="UIAutomationClient" />
+    <Reference Include="UIAutomationTypes" />
     <Reference Include="TypeWrapping, Version=1.0.40627.1, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\AtsEx.PluginHost.1.0.0-rc.10\lib\TypeWrapping.dll</HintPath>
     </Reference>
@@ -144,28 +150,18 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="PluginMain%28AtsEX%29.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="Properties\Settings.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTimeSharedInput>True</DesignTimeSharedInput>
-      <DependentUpon>Settings.settings</DependentUpon>
-    </Compile>
   </ItemGroup>
   <ItemGroup>
     <None Include="app.config" />
     <None Include="packages.config" />
-    <None Include="Properties\Settings.settings">
-      <Generator>SettingsSingleFileGenerator</Generator>
-      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
-    </None>
   </ItemGroup>
   <Import Project="..\CommonResource\CommonResource.projitems" Label="Shared" />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <PropertyGroup>
     <PostBuildEvent>xcopy /Y "$(TargetPath)" "C:\Users\Public\Documents\AtsEx\1.0\Extensions\"
 xcopy /Y "$(TargetPath)" "C:\Users\Public\Documents\BveEx\Legacy\Extensions\"
-mkdir /C /E /H "$(TargetPath)" "$(SolutionDir)..\BveEx\Legacy\Extensions\"
+if not exist "$(SolutionDir)..\BveEx\Legacy\Extensions\" mkdir "$(SolutionDir)..\BveEx\Legacy\Extensions\"
 xcopy /Y "$(TargetPath)" "$(SolutionDir)..\BveEx\Legacy\Extensions\"
 </PostBuildEvent>
   </PropertyGroup>
