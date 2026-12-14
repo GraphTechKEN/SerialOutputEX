@@ -1,6 +1,7 @@
-using System;
+ï»¿using System;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Text;
 
 public class DebugConsole
 {
@@ -9,6 +10,10 @@ public class DebugConsole
 
     [DllImport("kernel32.dll")]
     private static extern bool FreeConsole();
+
+    private readonly object syncRoot = new object();
+    private bool isOpen = false;
+
     public DebugConsole()
     {
 
@@ -16,21 +21,40 @@ public class DebugConsole
 
     public void Open()
     {
-        /* Qlƒy[ƒWFC#(Windows FormƒAƒvƒŠƒP[ƒVƒ‡ƒ“)‚ÅƒRƒ“ƒ\[ƒ‹‚Ì•\¦A”ñ•\¦Ao—Í•û–@(Console.WriteLine())
+        /* å‚è€ƒãƒšãƒ¼ã‚¸ï¼šC#(Windows Formã‚¢ãƒ—ãƒªã‚±ãƒ¼ã‚·ãƒ§ãƒ³)ã§ã‚³ãƒ³ã‚½ãƒ¼ãƒ«ã®è¡¨ç¤ºã€éè¡¨ç¤ºã€å‡ºåŠ›æ–¹æ³•(Console.WriteLine())
          * https://github.com/murasuke/AllocConsoleCSharp
          */
+        lock (syncRoot)
+        {
+            if (isOpen)
+            {
+                return;
+            }
 
-        // Console•\¦
-        AllocConsole();
-        // ƒRƒ“ƒ\[ƒ‹‚Æstdout‚Ì•R‚Ã‚¯‚ğs‚¤B–³‚­‚Ä‚à‰‰ñ‚Ío—Í‚Å‚«‚é‚ªA•\¦A”ñ•\¦‚ğŒJ‚è•Ô‚·‚ÆƒGƒ‰[‚É‚È‚éB
-        Console.SetOut(new StreamWriter(Console.OpenStandardOutput()) { AutoFlush = true });
-        //ƒRƒ“ƒ\[ƒ‹‚Ì•¶šƒGƒ“ƒR[ƒh‚ğw’èB‚±‚ê‚ª‚È‚¢‚ÆBVE–{‘Ì‚©‚ç‚Ìî•ñ‚ª•¶š‰»‚¯‚·‚éB
-        Console.OutputEncoding = System.Text.Encoding.GetEncoding("utf-8");
-
+            // Consoleè¡¨ç¤º
+            AllocConsole();
+            // ã‚³ãƒ³ã‚½ãƒ¼ãƒ«ã¨stdoutã®ç´ã¥ã‘ã‚’è¡Œã†ã€‚ç„¡ãã¦ã‚‚åˆå›ã¯å‡ºåŠ›ã§ãã‚‹ãŒã€è¡¨ç¤ºã€éè¡¨ç¤ºã‚’ç¹°ã‚Šè¿”ã™ã¨ã‚¨ãƒ©ãƒ¼ã«ãªã‚‹ã€‚
+            Console.SetOut(TextWriter.Synchronized(new StreamWriter(Console.OpenStandardOutput()) { AutoFlush = true }));
+            //ã‚³ãƒ³ã‚½ãƒ¼ãƒ«ã®æ–‡å­—ã‚¨ãƒ³ã‚³ãƒ¼ãƒ‰ã‚’æŒ‡å®šã€‚ã“ã‚ŒãŒãªã„ã¨BVEæœ¬ä½“ã‹ã‚‰ã®æƒ…å ±ãŒæ–‡å­—åŒ–ã‘ã™ã‚‹ã€‚
+            Console.OutputEncoding = Encoding.GetEncoding("utf-8");
+            isOpen = true;
+        }
     }
 
     public void Close()
     {
-        FreeConsole();
+        lock (syncRoot)
+        {
+            if (!isOpen)
+            {
+                return;
+            }
+
+            // FreeConsoleå¾Œã‚‚ Console.Out ã¯é–‰ã˜ãŸãƒãƒ³ãƒ‰ãƒ«ã‚’æŒ‡ã—ãŸã¾ã¾ã«ãªã‚Šã€
+            // ä»–ã‚¹ãƒ¬ãƒƒãƒ‰ã®æ›¸ãè¾¼ã¿ãŒã€Œãƒãƒ³ãƒ‰ãƒ«ãŒç„¡åŠ¹ã§ã™ã€ã«ãªã‚‹ãŸã‚ã€å…ˆã«å‡ºåŠ›å…ˆã‚’æ¨ã¦å…ˆã¸åˆ‡ã‚Šæ›¿ãˆã‚‹ã€‚
+            Console.SetOut(TextWriter.Synchronized(StreamWriter.Null));
+            FreeConsole();
+            isOpen = false;
+        }
     }
 }

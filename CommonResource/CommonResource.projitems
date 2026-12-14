@@ -13,5 +13,15 @@
     <Compile Include="$(MSBuildThisFileDirectory)GetDeviceNames.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)OutputInfo.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)OutputInfoData.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PluginMain.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Properties\Settings.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+      <DependentUpon>Settings.settings</DependentUpon>
+    </Compile>
+    <None Include="$(MSBuildThisFileDirectory)Properties\Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
+    </None>
   </ItemGroup>
 </Project>
